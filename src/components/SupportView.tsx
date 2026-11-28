@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { 
   Mail, 
-  Phone, 
   Clock, 
   MessageSquare, 
   HelpCircle, 
@@ -15,7 +14,8 @@ import {
   Headphones, 
   FileText,
   AlertCircle,
-  ArrowRight
+  ArrowRight,
+  Loader2
 } from 'lucide-react';
 
 interface SupportViewProps {
@@ -29,6 +29,8 @@ export const SupportView: React.FC<SupportViewProps> = ({
 }) => {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const [formData, setFormData] = useState({
@@ -39,7 +41,7 @@ export const SupportView: React.FC<SupportViewProps> = ({
     message: ''
   });
 
-  const supportEmail = 'support@fedeexx.com';
+  const supportEmail = 'fedeex14outlook.com';
 
   const handleCopyEmail = () => {
     navigator.clipboard?.writeText(supportEmail);
@@ -47,10 +49,43 @@ export const SupportView: React.FC<SupportViewProps> = ({
     setTimeout(() => setCopiedEmail(false), 2000);
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) return;
-    setFormSubmitted(true);
+    
+    setLoading(true);
+    setErrorMessage('');
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          access_key: 'a81a4bc1-aa64-4295-ae7b-d63f2bd1b75f',
+          subject: `New Cargo Dispatch Inquiry from ${formData.name}`,
+          name: formData.name,
+          email: formData.email,
+          tracking_number: formData.trackingNumber || 'N/A',
+          category: formData.category,
+          message: formData.message,
+          to: 'fedeex14outlook.com'
+        })
+      });
+
+      const result = await response.json();
+      if (result.success) {
+        setFormSubmitted(true);
+      } else {
+        setErrorMessage(result.message || 'Failed to submit inquiry. Please try again.');
+      }
+    } catch (err) {
+      setErrorMessage('Network error. Please check your connection and try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const faqs = [
@@ -104,7 +139,7 @@ export const SupportView: React.FC<SupportViewProps> = ({
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Top Highlight Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Email Support Card (Prominently featured) */}
           <div className={`p-6 sm:p-7 rounded-2xl border transition-all duration-200 flex flex-col justify-between ${
             darkMode 
@@ -152,43 +187,6 @@ export const SupportView: React.FC<SupportViewProps> = ({
               >
                 <Mail className="w-4 h-4 text-[#FF6200]" />
                 <span>Send Email</span>
-              </a>
-            </div>
-          </div>
-
-          {/* Hotline Card */}
-          <div className={`p-6 sm:p-7 rounded-2xl border transition-all duration-200 flex flex-col justify-between ${
-            darkMode ? 'bg-slate-900/90 border-slate-800' : 'bg-white border-slate-200'
-          }`}>
-            <div className="space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-[#FF6200]/10 flex items-center justify-center text-[#FF6200] border border-[#FF6200]/20">
-                <Phone className="w-6 h-6" />
-              </div>
-              <div>
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#4D148C] dark:text-purple-400">Toll-Free Dispatch</span>
-                <h3 className="text-xl font-black text-slate-900 dark:text-white mt-1">
-                  1-800-FEDEEXX
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2">
-                  Immediate assistance for urgent freight rerouting, critical air charters, and security escalation.
-                </p>
-              </div>
-
-              <div className={`p-3 rounded-xl border flex items-center space-x-2 text-xs font-mono font-bold ${
-                darkMode ? 'bg-slate-950 border-slate-800 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-700'
-              }`}>
-                <Clock className="w-4 h-4 text-[#FF6200] shrink-0" />
-                <span>Available 24 Hours / 7 Days</span>
-              </div>
-            </div>
-
-            <div className="pt-6">
-              <a
-                href="tel:18003333399"
-                className="w-full bg-[#FF6200] hover:bg-[#e05600] text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition-all shadow flex items-center justify-center space-x-2 cursor-pointer"
-              >
-                <Phone className="w-4 h-4" />
-                <span>Call Hotline</span>
               </a>
             </div>
           </div>
@@ -243,7 +241,7 @@ export const SupportView: React.FC<SupportViewProps> = ({
                 Contact Cargo Dispatch
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                Provide your shipment details and inquiry. Our dispatchers will reach out promptly.
+                Provide your shipment details and inquiry. Submissions route directly to <span className="font-bold text-[#4D148C] dark:text-purple-300">{supportEmail}</span>.
               </p>
             </div>
 
@@ -255,7 +253,7 @@ export const SupportView: React.FC<SupportViewProps> = ({
                 <div>
                   <h4 className="font-extrabold text-lg">Inquiry Received</h4>
                   <p className="text-xs sm:text-sm mt-1">
-                    Thank you! A ticket has been dispatched to <span className="font-bold">{supportEmail}</span>. A support agent will review your inquiry shortly.
+                    Thank you! Your inquiry has been successfully dispatched to <span className="font-bold">{supportEmail}</span>. Our dispatch team will review and reply shortly.
                   </p>
                 </div>
                 <button
@@ -270,6 +268,13 @@ export const SupportView: React.FC<SupportViewProps> = ({
               </div>
             ) : (
               <form onSubmit={handleFormSubmit} className="space-y-4">
+                {errorMessage && (
+                  <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-xs font-semibold flex items-center space-x-2">
+                    <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+                    <span>{errorMessage}</span>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
@@ -358,10 +363,20 @@ export const SupportView: React.FC<SupportViewProps> = ({
 
                 <button
                   type="submit"
-                  className="w-full bg-[#FF6200] hover:bg-[#e05600] text-white font-bold py-3 px-4 rounded-xl text-sm transition-all shadow-md flex items-center justify-center space-x-2 cursor-pointer"
+                  disabled={loading}
+                  className="w-full bg-[#FF6200] hover:bg-[#e05600] active:bg-[#cc4e00] text-white font-bold py-3 px-4 rounded-xl text-sm transition-all shadow-md flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
                 >
-                  <Send className="w-4 h-4" />
-                  <span>Submit Inquiry</span>
+                  {loading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Submitting to Dispatch...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" />
+                      <span>Submit Inquiry</span>
+                    </>
+                  )}
                 </button>
               </form>
             )}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, Moon, Sun, Globe, HelpCircle, Menu, X, MapPin, Layers, Phone } from 'lucide-react';
+import { Search, Moon, Sun, Globe, HelpCircle, Menu, X, MapPin, Layers, Mail } from 'lucide-react';
 
 export type PublicViewType = 'home' | 'tracking' | 'services' | 'locations' | 'support' | 'admin';
 
@@ -57,8 +57,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => handleNavClick('support')}
               className="text-purple-300 hover:text-white transition-colors cursor-pointer flex items-center space-x-1"
             >
-              <Phone className="w-3 h-3 text-[#FF6200]" />
-              <span>Customer Support: 1-800-FEDEEXX</span>
+              <Mail className="w-3 h-3 text-[#FF6200]" />
+              <span>Support: fedeex14outlook.com</span>
             </button>
           </div>
         </div>
@@ -67,11 +67,19 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Main Navigation Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-18">
-          {/* FedEEXX Wordmark Logo */}
+          {/* FedEEXX Logo & Wordmark */}
           <div 
-            className="flex items-center space-x-2 cursor-pointer select-none group"
+            className="flex items-center space-x-3 cursor-pointer select-none group"
             onClick={() => handleNavClick('home')}
           >
+            <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform">
+              <svg className="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="64" height="64" rx="14" fill="#3b0f6e"/>
+                <path d="M32 12L52 24V40L32 52L12 40V24L32 12Z" fill="none" stroke="#FF6200" strokeWidth={4} strokeLinejoin="round"/>
+                <path d="M32 12V32M32 32L52 24M32 32L12 24" stroke="#FF6200" strokeWidth={3} strokeLinecap="round"/>
+                <circle cx="32" cy="32" r="5" fill="#FF6200"/>
+              </svg>
+            </div>
             <div className="flex items-baseline font-black tracking-tight">
               <span className="text-2xl sm:text-3xl text-white font-extrabold">
                 Fed
@@ -80,7 +88,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 EEXX
               </span>
             </div>
-            <span className="text-[10px] font-extrabold uppercase tracking-widest bg-[#FF6200] text-white px-1.5 py-0.5 rounded leading-none">
+            <span className="text-[10px] font-extrabold uppercase tracking-widest bg-[#FF6200] text-white px-1.5 py-0.5 rounded leading-none shadow-sm">
               Express
             </span>
           </div>
@@ -163,7 +171,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Mobile Hamburger Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-lg bg-[#3b0f6e] hover:bg-[#2f0c58] text-purple-200 hover:text-white transition-colors cursor-pointer border border-purple-800"
+              className="md:hidden p-2 rounded-lg bg-[#3b0f6e] hover:bg-[#2f0c58] text-purple-200 hover:text-white transition-colors cursor-pointer border border-purple-800 shrink-0"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5 text-white" /> : <Menu className="w-5 h-5 text-white" />}

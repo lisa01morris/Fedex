@@ -82,15 +82,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <div className="text-center space-y-4 mb-8">
             <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full text-xs font-bold bg-[#4D148C]/10 text-[#4D148C] dark:bg-purple-900/40 dark:text-purple-300 border border-[#4D148C]/20">
               <Globe className="w-3.5 h-3.5 text-[#FF6200]" />
-              <span>FEDEEXX GLOBAL EXPRESS NETWORK</span>
+              <span>FEDEEXX ENTERPRISE LOGISTICS & TELEMETRY</span>
             </div>
             
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white">
-              Track Your <span className="text-[#4D148C] dark:text-purple-400">Shipment</span>
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
+              Real-Time Shipment Tracking & <span className="text-[#4D148C] dark:text-purple-400">Route Visibility</span>
             </h1>
             
-            <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base max-w-xl mx-auto">
-              Real-time global tracking for express air cargo, international freight, and supply chain logistics.
+            <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+              Monitor worldwide express air cargo, automated transit checkpoints, and customs clearance milestones instantly across our 8 global logistics hubs.
             </p>
           </div>
 
