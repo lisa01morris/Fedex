@@ -1,0 +1,6 @@
+{
+  "name": "FedEEXX — Global Cargo & Express Tracking",
+  "description": "Enterprise-grade express air cargo and logistics telemetry tracking platform with real-time status and checkpoint timelines.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
