@@ -25,17 +25,26 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
       return;
     }
 
+    if (!supabase) {
+      setErrorMsg('Authentication service is not configured. Please verify Supabase environment variables.');
+      return;
+    }
+
     setLoading(true);
     setErrorMsg('');
 
-    const { data, error } = await supabase!.auth.signInWithPassword({ email, password });
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
-    setLoading(false);
-
-    if (error) {
-      setErrorMsg(error.message);
-    } else if (data.user) {
-      onLoginSuccess();
+      if (error) {
+        setErrorMsg(error.message);
+      } else if (data.user) {
+        onLoginSuccess();
+      }
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Unable to connect to authentication service.');
+    } finally {
+      setLoading(false);
     }
   };
 

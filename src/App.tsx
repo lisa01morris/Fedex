@@ -26,17 +26,23 @@ export default function App() {
   const [darkMode, setDarkMode] = useState<boolean>(true);
   const [focusSearchTrigger, setFocusSearchTrigger] = useState<boolean>(false);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return localStorage.getItem(AUTH_KEY) === 'true';
+    try {
+      return localStorage.getItem(AUTH_KEY) === 'true';
+    } catch {
+      return false;
+    }
   });
 
   const [shipments, setShipments] = useState<Shipment[]>([]);
   const [loadingShipments, setLoadingShipments] = useState<boolean>(true);
 
-  // URL route monitoring: /services, /locations, /support, /admin, etc.
+  // URL route monitoring: /services, /locations, /support, /admin, ?tracking=, etc.
   useEffect(() => {
     const checkRoute = () => {
       const path = window.location.pathname.toLowerCase();
       const hash = window.location.hash.toLowerCase();
+      const params = new URLSearchParams(window.location.search);
+      const trackingParam = params.get('tracking')?.trim();
 
       if (path === '/admin' || hash === '#admin' || path.startsWith('/admin')) {
         if (isAuthenticated) {
@@ -50,6 +56,9 @@ export default function App() {
         setActiveView('locations');
       } else if (path === '/support' || hash === '#support') {
         setActiveView('support');
+      } else if (trackingParam) {
+        setSelectedTrackingNumber(trackingParam);
+        setActiveView('tracking');
       } else if (path === '/' || hash === '' || hash === '#home' || hash === '#tracking') {
         if (activeView !== 'tracking' && activeView !== 'admin_login' && activeView !== 'admin_dashboard') {
           setActiveView('home');
@@ -70,15 +79,24 @@ export default function App() {
   useEffect(() => {
     async function load() {
       setLoadingShipments(true);
-      const data = await fetchAllShipments();
-      setShipments(data);
-      setLoadingShipments(false);
+      try {
+        const data = await fetchAllShipments();
+        setShipments(data);
+      } catch (err) {
+        console.error('Failed to load shipments:', err);
+      } finally {
+        setLoadingShipments(false);
+      }
     }
     load();
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(AUTH_KEY, isAuthenticated ? 'true' : 'false');
+    try {
+      localStorage.setItem(AUTH_KEY, isAuthenticated ? 'true' : 'false');
+    } catch {
+      // Ignore storage errors in restricted/private webviews
+    }
   }, [isAuthenticated]);
 
   const handleNavigate = (view: PublicViewType) => {

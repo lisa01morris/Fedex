@@ -4,9 +4,11 @@ import { INITIAL_SHIPMENTS } from '../data/initialData';
 
 // Helper to convert database row to Shipment object
 export function dbRowToShipment(row: any): Shipment {
-  const history: TrackingUpdate[] = Array.isArray(row.history) 
-    ? row.history 
-    : (row.tracking_updates || []);
+  const history: TrackingUpdate[] = Array.isArray(row.history)
+    ? row.history
+    : Array.isArray(row.tracking_updates)
+    ? row.tracking_updates
+    : [];
 
   return {
     id: row.id || row.tracking_number,
@@ -66,25 +68,29 @@ export async function fetchAllShipments(): Promise<Shipment[]> {
     return getLocalFallback();
   }
 
-  const { data, error } = await supabase
-    .from('shipments')
-    .select('*')
-    .order('updated_at', { ascending: false });
+  try {
+    const { data, error } = await supabase
+      .from('shipments')
+      .select('*')
+      .order('updated_at', { ascending: false });
 
-  if (error) {
-    console.warn('Supabase table "shipments" not found or error occurred. Falling back to local storage/seed data. Please run SUPABASE_SCHEMA.sql in your Supabase SQL editor if you wish to use Supabase persistence.', error.message);
+    if (error) {
+      console.warn('Supabase table "shipments" not found or error occurred. Falling back to local storage/seed data.', error.message);
+      return getLocalFallback();
+    }
+
+    if (!data || data.length === 0) {
+      for (const initShp of INITIAL_SHIPMENTS) {
+        await supabase.from('shipments').upsert(shipmentToDbRow(initShp));
+      }
+      return INITIAL_SHIPMENTS;
+    }
+
+    return data.map(dbRowToShipment);
+  } catch (err) {
+    console.warn('Supabase request failed, using local fallback:', err);
     return getLocalFallback();
   }
-
-  if (!data || data.length === 0) {
-    // Seed Supabase with initial data if empty
-    for (const initShp of INITIAL_SHIPMENTS) {
-      await supabase.from('shipments').upsert(shipmentToDbRow(initShp));
-    }
-    return INITIAL_SHIPMENTS;
-  }
-
-  return data.map(dbRowToShipment);
 }
 
 export async function fetchShipmentByTracking(trackingNumber: string): Promise<Shipment | null> {
